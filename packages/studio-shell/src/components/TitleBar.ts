@@ -68,7 +68,7 @@ export class TitleBar {
         <span class="titlebar-app-name">${appName}</span>
         ${tagHtml}
         <span class="titlebar-doc-name">${docText}</span>
-        <span class="titlebar-native-pill">100% Native Desktop</span>
+        ${this.options.isTauri ? '<span class="titlebar-native-pill">Native Desktop</span>' : ''}
       </div>
       <div class="titlebar-controls">
         ${updateBtnHtml}

@@ -13,7 +13,7 @@ export const APP_METADATA = {
   tagline: 'UI/UX Prototyping & Curated Design Suite',
   category: 'VECTOR_DESIGN',
   version: '1.0.0',
-  status: 'production',
+  status: 'preview',
   inspiredBy: 'Figma / Penpot (penpot/penpot)',
   supportedExtensions: [".design",".fig",".penpot"],
   privacyInvariant: '100% In-Device RAM Privacy (Zero-Cloud Upload)'
@@ -27,17 +27,21 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
   const shell = new StudioShell({
     appId: 'medesign',
     appName: 'meDesign',
-    appTag: 'Figma Pro',
+    appTag: 'Preview',
+    showUpdateBtn: false,
+    autoSteamStartup: false,
     version: '1.0.0',
     documentTitle: 'meDesign Studio — UI/UX Prototyping & Curated Design Suite',
     theme: 'luxury-dark',
     menu: [
     {
         "id": "file",
+        "disabled": true,
         "label": "File",
         "items": [
             {
                 "id": "export-css",
+                "disabled": true,
                 "label": "Export Design Tokens (CSS)"
             }
         ]
@@ -49,18 +53,22 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
         "tools": [
             {
                 "id": "frame",
+                "disabled": true,
                 "label": "Frame (F)"
             },
             {
                 "id": "rect",
+                "disabled": true,
                 "label": "Rectangle"
             },
             {
                 "id": "text",
+                "disabled": true,
                 "label": "Text"
             },
             {
                 "id": "autolayout",
+                "disabled": true,
                 "label": "Auto-Layout"
             }
         ]
@@ -75,7 +83,7 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
         content: "<div style=\"padding: 10px; font-size: 11px; color: #f1f5f9;\">❖ Frame: Landing_Hero_Desktop</div>"
       },
       center: {
-        content: "<div style=\"display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: #0b0d14; color: #f1f5f9;\">Infinite Canvas Viewport</div>"
+        content: "<div style=\"display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: #0b0d14; color: #f1f5f9;\">Preview • Infinite Canvas Viewport sample</div>"
       },
       right: {
         title: 'Design Tokens',
@@ -93,16 +101,6 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
         "content": "meDesign Studio Ready"
     }
 ]
-    },
-    update: {
-      currentVersion: '1.0.0',
-      latestVersion: '1.0.0',
-      releaseDate: '2026-11-23',
-      changelog: [
-        'Initialized with centralized @mecraft/studio-shell standard',
-        '3-Pane professional desktop cockpit layout',
-        '100% In-Device RAM Privacy verification'
-      ]
     }
   });
 

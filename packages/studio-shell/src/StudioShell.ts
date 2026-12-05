@@ -52,7 +52,7 @@ export class StudioShell {
     this.buildShell();
 
     // Check for updates in the background without blocking UI
-    this.checkForUpdates();
+    if (this.config.showUpdateBtn !== false) this.checkForUpdates();
 
     // Auto-run Steam-style startup updater if desktop mode
     const isDesktop = Boolean(
