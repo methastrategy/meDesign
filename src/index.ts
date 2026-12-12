@@ -1,7 +1,7 @@
 /**
  * @file meDesign (medesign)
  * meDesign Studio — UI/UX Prototyping & Curated Design Suite
- * Part of meCraft Creative & Document Suite
+ * Part of meApp Creative & Document Suite
  */
 
 import { StudioShell } from '@mecraft/studio-shell';
