@@ -136,7 +136,9 @@ impl Engine {
     /// Applies the same validation as dispatch without changing state or history.
     pub fn preview_edit(&self, edit: Command) -> Result<Document, Error> {
         if matches!(edit, Command::Undo | Command::Redo) {
-            return Err(Error::Invalid("history commands cannot be previewed".into()));
+            return Err(Error::Invalid(
+                "history commands cannot be previewed".into(),
+            ));
         }
         let mut next = self.document.clone();
         apply(&mut next, edit)?;

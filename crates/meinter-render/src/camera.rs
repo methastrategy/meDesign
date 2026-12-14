@@ -10,7 +10,11 @@ pub struct Camera {
 
 impl Default for Camera {
     fn default() -> Self {
-        Self { pan_x: 0.0, pan_y: 0.0, zoom: 1.0 }
+        Self {
+            pan_x: 0.0,
+            pan_y: 0.0,
+            zoom: 1.0,
+        }
     }
 }
 

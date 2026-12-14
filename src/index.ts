@@ -5,8 +5,10 @@
  */
 
 import { StudioShell } from '@mecraft/studio-shell';
+import { CanvasController } from './canvas/canvas-controller.js';
 
 export { MeInterWasmBridge } from './engine/wasm-bridge.js';
+export type { MeInterRenderer } from './engine/wasm-bridge.js';
 export type * from './engine/meinter-types.js';
 
 export const APP_METADATA = {
@@ -28,6 +30,7 @@ export function getAppInfo() {
 }
 
 export function createStudioShell(target?: HTMLElement | string): StudioShell {
+  const canvas = new CanvasController();
   const shell = new StudioShell({
     appId: APP_METADATA.id,
     appName: APP_METADATA.name,
@@ -47,56 +50,21 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
         ]
     }
 ],
-    ribbon: [
-    {
-        "id": "tools",
-        "tools": [
-            {
-                "id": "frame",
-                "label": "Frame (F)"
-            },
-            {
-                "id": "rect",
-                "label": "Rectangle"
-            },
-            {
-                "id": "text",
-                "label": "Text"
-            },
-            {
-                "id": "autolayout",
-                "label": "Auto-Layout"
-            }
-        ]
-    }
-],
-    panes: {
-      left: {
-        title: 'Layers & Artboards',
-        initialWidth: 200,
-        minWidth: 140,
-        collapsible: true,
-        content: "<div style=\"padding: 10px; font-size: 11px; color: #f1f5f9;\">❖ Frame: Landing_Hero_Desktop</div>"
-      },
-      center: {
-        content: "<div style=\"display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: #0b0d14; color: #f1f5f9;\">Infinite Canvas Viewport</div>"
-      },
-      right: {
-        title: 'Design Tokens',
-        initialWidth: 260,
-        minWidth: 180,
-        collapsible: true,
-        content: "<div style=\"padding: 10px; font-size: 11px; color: #94a3b8;\">Auto-Layout: Horizontal · Gap: 16px</div>"
-      }
-    },
+    ribbon: [{
+      id: 'tools',
+      tools: [
+        { id: 'select', label: 'Select (V)', active: true, action: () => canvas.chooseTool('select') },
+        { id: 'frame', label: 'Frame (F)', action: () => canvas.chooseTool('frame') },
+        { id: 'rect', label: 'Rectangle (R)', action: () => canvas.chooseTool('rect') },
+        { id: 'ellipse', label: 'Ellipse (O)', action: () => canvas.chooseTool('ellipse') },
+        { id: 'text', label: 'Text (T)', action: () => canvas.chooseTool('text') },
+        { id: 'autolayout', label: 'Auto-Layout (A)', disabled: true, action: () => canvas.toggleAutoLayout() },
+      ],
+    }],
+    panes: { center: { content: canvas.element } },
     statusBar: {
       showPrivacyBadge: true,
-      items: [
-    {
-        "id": "status-msg",
-        "content": "meInter Ready"
-    }
-]
+      items: [{ id: 'status-msg', content: 'Loading canvas' }]
     },
     update: {
       currentVersion: '1.0.0',
@@ -110,9 +78,8 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
     }
   });
 
-  if (target) {
-    shell.mount(target);
-  }
-
+  shell.getRootElement().classList.add('meinter-studio');
+  if (target) shell.mount(target);
+  void canvas.connect(shell);
   return shell;
 }

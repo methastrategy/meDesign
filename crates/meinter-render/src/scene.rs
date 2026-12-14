@@ -1,10 +1,11 @@
 use bytemuck::{Pod, Zeroable};
-use meinter_core::{ComputedRect, Document, Node, NodeId, NodeKind, Stroke};
+use meinter_core::{ComputedRect, Document, NodeId, NodeKind, Stroke};
 use serde::{Deserialize, Serialize};
 
 use crate::{
     camera::Camera,
     interaction::{paint_order, GuideAxis, Layout, ResizeHandle, SnapGuide},
+    shapes::corner_radius,
 };
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
@@ -69,26 +70,30 @@ impl Instance {
         let (fill, stroke) = theme.colors();
         let [x, y] = camera.screen_to_world(0.0, 0.0);
         let bounds = [x, y, width / camera.zoom, height / camera.zoom];
-        Self { bounds, fill, stroke, params: [0.0, 0.0, 2.0, 0.0] }
+        Self {
+            bounds,
+            fill,
+            stroke,
+            params: [0.0, 0.0, 2.0, 0.0],
+        }
     }
-}
-
-pub(crate) fn corner_radius(doc: &Document, node: &Node, rect: &ComputedRect) -> f32 {
-    node.props.radius.as_ref()
-        .and_then(|value| doc.tokens.resolve_radius(value).ok())
-        .unwrap_or(0.0).min(rect.width.min(rect.height) / 2.0)
 }
 
 fn shape_instances(doc: &Document, layout: &Layout, output: &mut Vec<Instance>) {
     let color = |value| {
-        doc.tokens.resolve_color(value).ok().and_then(|raw| csscolorparser::parse(raw).ok())
+        doc.tokens
+            .resolve_color(value)
+            .ok()
+            .and_then(|raw| csscolorparser::parse(raw).ok())
             .map_or(CLEAR, |parsed| parsed.to_array())
     };
     for node in paint_order(doc) {
         if node.kind == NodeKind::Text {
             continue;
         }
-        let Some(&rect) = layout.get(&node.id) else { continue };
+        let Some(&rect) = layout.get(&node.id) else {
+            continue;
+        };
         if rect.width <= 0.0 || rect.height <= 0.0 {
             continue;
         }
@@ -96,14 +101,16 @@ fn shape_instances(doc: &Document, layout: &Layout, output: &mut Vec<Instance>) 
         let (stroke, width) = match &node.props.stroke {
             Some(Stroke::Color(value)) => (color(value), 1.0),
             Some(Stroke::Styled(style)) => (
-                color(&style.color), doc.tokens.resolve_spacing(&style.width).unwrap_or(0.0),
+                color(&style.color),
+                doc.tokens.resolve_spacing(&style.width).unwrap_or(0.0),
             ),
             None => (CLEAR, 0.0),
         };
         if fill[3] == 0.0 && (stroke[3] == 0.0 || width == 0.0) {
             continue;
         }
-        let mut instance = Instance::rect(rect, fill, stroke, width, corner_radius(doc, node, &rect));
+        let mut instance =
+            Instance::rect(rect, fill, stroke, width, corner_radius(doc, node, &rect));
         if node.kind == NodeKind::Ellipse {
             instance.params[2] = 1.0;
         }
@@ -111,7 +118,12 @@ fn shape_instances(doc: &Document, layout: &Layout, output: &mut Vec<Instance>) 
     }
 }
 
-pub fn build_instances(doc: &Document, layout: &Layout, overlay: &OverlayState, output: &mut Vec<Instance>) {
+pub fn build_instances(
+    doc: &Document,
+    layout: &Layout,
+    overlay: &OverlayState,
+    output: &mut Vec<Instance>,
+) {
     shape_instances(doc, layout, output);
     let pixel = overlay.camera.zoom.recip();
     let accent = overlay.theme.accent();
@@ -121,8 +133,19 @@ pub fn build_instances(doc: &Document, layout: &Layout, overlay: &OverlayState, 
             let side = 8.0 * pixel;
             for handle in ResizeHandle::ALL {
                 let [x, y] = handle.position(*bounds);
-                let rect = ComputedRect { x: x - side / 2.0, y: y - side / 2.0, width: side, height: side };
-                output.push(Instance::rect(rect, [0.99, 0.97, 0.92, 1.0], accent, pixel, pixel));
+                let rect = ComputedRect {
+                    x: x - side / 2.0,
+                    y: y - side / 2.0,
+                    width: side,
+                    height: side,
+                };
+                output.push(Instance::rect(
+                    rect,
+                    [0.99, 0.97, 0.92, 1.0],
+                    accent,
+                    pixel,
+                    pixel,
+                ));
             }
         }
     }
@@ -134,12 +157,24 @@ pub fn build_instances(doc: &Document, layout: &Layout, overlay: &OverlayState, 
         let length = (guide.end - guide.start).max(pixel);
         let rect = match guide.axis {
             GuideAxis::Horizontal => ComputedRect {
-                x: guide.start, y: guide.position - pixel / 2.0, width: length, height: pixel,
+                x: guide.start,
+                y: guide.position - pixel / 2.0,
+                width: length,
+                height: pixel,
             },
             GuideAxis::Vertical => ComputedRect {
-                x: guide.position - pixel / 2.0, y: guide.start, width: pixel, height: length,
+                x: guide.position - pixel / 2.0,
+                y: guide.start,
+                width: pixel,
+                height: length,
             },
         };
-        output.push(Instance::rect(rect, [0.94, 0.35, 0.29, 1.0], CLEAR, 0.0, 0.0));
+        output.push(Instance::rect(
+            rect,
+            [0.94, 0.35, 0.29, 1.0],
+            CLEAR,
+            0.0,
+            0.0,
+        ));
     }
 }

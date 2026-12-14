@@ -17,13 +17,12 @@ export class TextLayer {
   frame(doc: SceneDocument, layout: ComputedLayout, camera: CameraState): void {
     this.element.style.transform = `translate(${camera.panX}px, ${camera.panY}px) scale(${camera.zoom})`;
     if (doc === this.#document && layout === this.#layout) return;
+    const structuralChange = doc !== this.#document;
     this.#document = doc;
     this.#layout = layout;
 
     const previous = this.#labels;
     const next = new Map<NodeId, HTMLDivElement>();
-    const structuralChange = doc.nodes !== this.elementNodes;
-    this.elementNodes = doc.nodes;
     const stack = [doc.rootId];
     while (stack.length) {
       const node = doc.nodes[stack.pop()!];
@@ -50,8 +49,6 @@ export class TextLayer {
       else this.finish();
     }
   }
-
-  private elementNodes?: SceneDocument['nodes'];
 
   edit(node: Node, bounds: ComputedRect, doc: SceneDocument, onCommit: (content: string) => void): void {
     if (this.#editor?.id === node.id) return;
