@@ -108,7 +108,7 @@ export class MeInterWasmBridge {
     if (!Renderer) throw new Error('The canvas requires a rebuilt Phase 2 WASM package.');
     const raw = await (webglOnly ? Renderer.create_webgl(canvas) : Renderer.create(canvas));
     return {
-      backend: raw.backend_name(),
+      backend: raw.backend_name() as RendererBackend,
       resize: (width, height, dpr) => raw.resize(width, height, dpr),
       render: (overlay) => raw.render(this.#engine, JSON.stringify(overlay)),
       dispose: () => raw.free(),
