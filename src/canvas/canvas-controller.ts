@@ -22,6 +22,47 @@ import './canvas.css';
 
 export type CanvasTool = 'select' | 'frame' | 'rect' | 'ellipse' | 'text';
 
+export interface CanvasSnapshot {
+  doc: SceneDocument;
+  layout: ComputedLayout;
+  selection: NodeId[];
+  dirty: boolean;
+  fileName: string | null;
+}
+
+const EMPTY_MEINTER_DOC = JSON.stringify({
+  schemaVersion: '1.0',
+  rootId: 'root',
+  nodes: {
+    root: {
+      id: 'root',
+      kind: 'Frame',
+      name: 'Canvas',
+      x: 0,
+      y: 0,
+      width: 1440,
+      height: 900,
+      layoutMode: 'free',
+      gap: 0,
+      padding: { top: 0, right: 0, bottom: 0, left: 0 },
+      alignItems: 'start',
+      justifyContent: 'start',
+      sizing: { widthMode: 'fixed', heightMode: 'fixed' },
+      fill: null,
+      stroke: null,
+      radius: null,
+      text: null,
+      children: [],
+    },
+  },
+  tokens: {
+    color: { brass: '#d6aa62', surface: '#20201f', cream: '#faf2df' },
+    spacing: { sm: 8, md: 16, lg: 24 },
+    radius: { sm: 8, md: 14 },
+    fontSize: { body: 16, heading: 36 },
+  },
+});
+
 type DragInteraction =
   | { kind: 'pan'; startX: number; startY: number; lastX: number; lastY: number }
   | { kind: 'marquee'; startWorldX: number; startWorldY: number; rect: ComputedRect }
@@ -98,6 +139,9 @@ export class CanvasController {
   #spaceHeld = false;
   #rafId = 0;
   #dirty = false;
+  #dirtyDoc = false;
+  #fileName: string | null = null;
+  #listeners = new Set<(snapshot: CanvasSnapshot) => void>();
   #resizeObserver?: ResizeObserver;
   #nextIdCounter = 1;
 
@@ -162,10 +206,79 @@ export class CanvasController {
 
       this.updateShellState();
       this.scheduleRender();
+      this.notifyListeners();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       this.showMessage(`Failed to initialize meInter WASM engine: ${message}`);
     }
+  }
+
+  subscribe(listener: (snapshot: CanvasSnapshot) => void): () => void {
+    this.#listeners.add(listener);
+    const snapshot = this.getSnapshot();
+    if (snapshot) listener(snapshot);
+    return () => {
+      this.#listeners.delete(listener);
+    };
+  }
+
+  getSnapshot(): CanvasSnapshot | undefined {
+    if (!this.#doc || !this.#layout) return undefined;
+    return {
+      doc: this.#doc,
+      layout: this.#layout,
+      selection: [...this.#selection],
+      dirty: this.#dirtyDoc,
+      fileName: this.#fileName,
+    };
+  }
+
+  dispatch(command: Command): void {
+    this.commitCommand(command);
+  }
+
+  selectNodes(ids: NodeId[]): void {
+    if (!this.#doc) return;
+    const valid = ids.filter((id) => id !== this.#doc!.rootId && Boolean(this.#doc!.nodes[id]));
+    this.#selection = valid;
+    this.updateShellState();
+    this.scheduleRender();
+    this.notifyListeners();
+  }
+
+  exportDocumentJson(): string {
+    if (!this.#bridge) throw new Error('Canvas engine is not initialized yet.');
+    return this.#bridge.exportMeInter();
+  }
+
+  loadDocumentJson(json: string, fileName?: string | null): void {
+    if (!this.#bridge) throw new Error('Canvas engine is not initialized yet.');
+    this.#bridge.loadMeInter(json);
+    this.#bridge.clearPreview();
+    this.#previewLayout = undefined;
+    this.#doc = this.#bridge.getState();
+    this.#layout = this.#bridge.computeLayout();
+    this.#selection = [];
+    this.#guides = [];
+    this.#marquee = null;
+    this.#dirtyDoc = false;
+    this.#fileName = fileName ?? null;
+    this.#camera?.reset();
+    this.centerOnDocument();
+    this.updateShellState();
+    this.scheduleRender();
+    this.notifyListeners();
+  }
+
+  newDocument(): void {
+    this.loadDocumentJson(EMPTY_MEINTER_DOC, null);
+  }
+
+  markSaved(fileName?: string | null): void {
+    this.#dirtyDoc = false;
+    if (fileName !== undefined) this.#fileName = fileName;
+    this.updateShellState();
+    this.notifyListeners();
   }
 
   chooseTool(tool: CanvasTool): void {
@@ -211,14 +324,21 @@ export class CanvasController {
   }
 
   private centerOnStarter(): void {
-    if (!this.#camera || !this.#layout) return;
+    this.centerOnDocument();
+  }
+
+  private centerOnDocument(): void {
+    if (!this.#camera || !this.#layout || !this.#doc) return;
     const rect = this.#viewport.getBoundingClientRect();
     const width = rect.width || 960;
     const height = rect.height || 640;
-    const starter = this.#layout['specimen'];
-    if (starter) {
-      const panX = Math.round((width - starter.width) / 2 - starter.x);
-      const panY = Math.round((height - starter.height) / 2 - starter.y);
+    const targetId = this.#layout['specimen']
+      ? 'specimen'
+      : this.#doc.nodes[this.#doc.rootId]?.children[0];
+    const targetRect = targetId ? this.#layout[targetId] : undefined;
+    if (targetRect) {
+      const panX = Math.round((width - targetRect.width) / 2 - targetRect.x);
+      const panY = Math.round((height - targetRect.height) / 2 - targetRect.y);
       this.#camera.pan(panX - this.#camera.state.panX, panY - this.#camera.state.panY);
     }
     this.updateZoomLabel();
@@ -267,8 +387,18 @@ export class CanvasController {
     this.#doc = this.#bridge.dispatch(command);
     this.#layout = this.#bridge.computeLayout();
     this.#selection = this.#selection.filter((id) => Boolean(this.#doc?.nodes[id]));
+    this.#dirtyDoc = true;
     this.updateShellState();
     this.scheduleRender();
+    this.notifyListeners();
+  }
+
+  private notifyListeners(): void {
+    const snapshot = this.getSnapshot();
+    if (!snapshot) return;
+    for (const listener of this.#listeners) {
+      listener(snapshot);
+    }
   }
 
   private updateShellState(): void {
@@ -284,12 +414,9 @@ export class CanvasController {
     const statusText = selCount
       ? `${backendLabel} · ${zoomPct}% · ${selCount} selected`
       : `${backendLabel} · ${zoomPct}%`;
-    try {
-      (this.#shell as unknown as { updateStatusItem?: (id: string, content: string) => void })
-        .updateStatusItem?.('status-msg', statusText);
-    } catch {
-      // Ignore if studio-shell version does not expose updateStatusItem.
-    }
+    this.#shell.updateStatus('status-msg', statusText);
+    const docLabel = this.#fileName ?? 'Untitled.meinter';
+    this.#shell.setDocumentTitle(`meInter — ${docLabel}${this.#dirtyDoc ? ' *' : ''}`);
     this.updateAutoLayoutButton();
   }
 
@@ -303,29 +430,14 @@ export class CanvasController {
     const canToggle =
       this.#selection.length === 1 &&
       this.#doc?.nodes[this.#selection[0]]?.kind === 'Frame';
-    const buttons = this.#shell?.getRootElement().querySelectorAll<HTMLButtonElement>('.ribbon-btn');
-    buttons?.forEach((btn) => {
-      if (btn.textContent?.includes('Auto-Layout')) {
-        btn.disabled = !canToggle;
-      }
-    });
+    this.#shell?.setToolDisabled('autolayout', !canToggle);
   }
 
   private syncToolButtons(): void {
-    const labels: Record<CanvasTool, string> = {
-      select: 'Select',
-      frame: 'Frame',
-      rect: 'Rectangle',
-      ellipse: 'Ellipse',
-      text: 'Text',
-    };
-    const buttons = this.#shell?.getRootElement().querySelectorAll<HTMLButtonElement>('.ribbon-btn');
-    buttons?.forEach((btn) => {
-      const text = btn.textContent ?? '';
-      const isMatch = text.includes(labels[this.#tool]);
-      const isToolBtn = Object.values(labels).some((l) => text.includes(l));
-      if (isToolBtn) btn.classList.toggle('active', isMatch);
-    });
+    const toolIds: CanvasTool[] = ['select', 'frame', 'rect', 'ellipse', 'text'];
+    for (const id of toolIds) {
+      this.#shell?.setToolActive(id, this.#tool === id);
+    }
   }
 
   private showMessage(text: string): void {
@@ -438,6 +550,7 @@ export class CanvasController {
       this.updateShellState();
       this.#viewport.setPointerCapture(event.pointerId);
       this.scheduleRender();
+      this.notifyListeners();
       return;
     }
 
@@ -452,6 +565,7 @@ export class CanvasController {
     this.updateShellState();
     this.#viewport.setPointerCapture(event.pointerId);
     this.scheduleRender();
+    this.notifyListeners();
   }
 
   private onPointerMove(event: PointerEvent): void {
@@ -487,6 +601,7 @@ export class CanvasController {
         if (this.#drag.kind === 'marquee') {
           this.#selection = this.#bridge.marqueeSelect(this.#drag.rect);
           this.updateShellState();
+          this.notifyListeners();
         }
         this.scheduleRender();
         break;
@@ -705,6 +820,7 @@ export class CanvasController {
         this.chooseTool('select');
         this.updateShellState();
         this.scheduleRender();
+        this.notifyListeners();
         break;
     }
   }
