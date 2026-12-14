@@ -99,3 +99,40 @@ export interface ComputedRect {
 }
 
 export type ComputedLayout = Record<NodeId, ComputedRect>;
+
+export type CanvasTheme = 'dark' | 'light';
+export type RendererBackend = 'webgpu' | 'webgl2' | 'native';
+export type ResizeHandle = 'NW' | 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W';
+
+export interface CameraState {
+  panX: number;
+  panY: number;
+  zoom: number;
+}
+
+export interface SnapGuide {
+  axis: 'horizontal' | 'vertical';
+  position: number;
+  start: number;
+  end: number;
+}
+
+export interface SnapResult {
+  dx: number;
+  dy: number;
+  guides: SnapGuide[];
+}
+
+export interface ResizeResult {
+  rect: ComputedRect;
+  guides: SnapGuide[];
+}
+
+export interface OverlayState {
+  camera: CameraState;
+  theme: CanvasTheme;
+  selection: NodeId[];
+  showHandles: boolean;
+  marquee: ComputedRect | null;
+  guides: SnapGuide[];
+}

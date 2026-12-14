@@ -1,0 +1,15 @@
+[package]
+name = "meinter-render"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+meinter-core = { path = "../meinter-core" }
+bytemuck = { version = "1", features = ["derive"] }
+csscolorparser = "0.8"
+serde = { version = "1", features = ["derive"] }
+wgpu = { version = "24", features = ["webgl"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+web-sys = { version = "0.3", features = ["HtmlCanvasElement"] }

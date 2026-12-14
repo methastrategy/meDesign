@@ -133,6 +133,17 @@ impl Engine {
         Ok(())
     }
 
+    /// Applies the same validation as dispatch without changing state or history.
+    pub fn preview_edit(&self, edit: Command) -> Result<Document, Error> {
+        if matches!(edit, Command::Undo | Command::Redo) {
+            return Err(Error::Invalid("history commands cannot be previewed".into()));
+        }
+        let mut next = self.document.clone();
+        apply(&mut next, edit)?;
+        validate(&next)?;
+        Ok(next)
+    }
+
     pub fn dispatch(&mut self, command: Command) -> Result<&Document, Error> {
         match command {
             Command::Undo => {
@@ -147,9 +158,7 @@ impl Engine {
                 }
             }
             edit => {
-                let mut next = self.document.clone();
-                apply(&mut next, edit)?;
-                validate(&next)?;
+                let next = self.preview_edit(edit)?;
                 if next != self.document {
                     self.undo.push(std::mem::replace(&mut self.document, next));
                     self.redo.clear();

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use taffy::{
     geometry::{Rect, Size},
     prelude::{FlexDirection, Position, Style, TaffyMaxContent, TaffyTree},
@@ -15,7 +15,7 @@ use crate::{
     NodeProps, SizingMode,
 };
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct ComputedRect {
     pub x: f32,
     pub y: f32,
