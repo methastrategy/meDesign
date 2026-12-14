@@ -1,7 +1,7 @@
 [package]
 name = "medesign"
 version = "1.0.0"
-description = "meDesign Studio — UI/UX Prototyping & Curated Design Suite"
+description = "meInter — UI/UX Prototyping & Design Systems"
 authors = ["Metha Triparpanchit"]
 license = "MIT"
 edition = "2024"

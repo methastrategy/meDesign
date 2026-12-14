@@ -1,21 +1,25 @@
 /**
- * @file meDesign (medesign)
- * meDesign Studio — UI/UX Prototyping & Curated Design Suite
+ * @file meInter
+ * meInter — UI/UX Prototyping & Design Systems
  * Part of meApps Creative & Document Suite
  */
 
 import { StudioShell } from '@mecraft/studio-shell';
 
+export { MeInterWasmBridge } from './engine/wasm-bridge.js';
+export type * from './engine/meinter-types.js';
+
 export const APP_METADATA = {
-  id: 'medesign',
-  name: 'meDesign',
-  title: 'meDesign Studio — UI/UX Prototyping & Curated Design Suite',
-  tagline: 'UI/UX Prototyping & Curated Design Suite',
+  id: 'meinter',
+  name: 'meInter',
+  title: 'meInter — UI/UX Prototyping & Design Systems',
+  tagline: 'UI/UX Prototyping & Design Systems',
+  route: '/meinter/',
   category: 'VECTOR_DESIGN',
   version: '1.0.0',
   status: 'production',
   inspiredBy: 'Figma / Penpot (penpot/penpot)',
-  supportedExtensions: [".design",".fig",".penpot"],
+  supportedExtensions: [".meinter",".design",".fig",".penpot"],
   privacyInvariant: '100% In-Device RAM Privacy (Zero-Cloud Upload)'
 } as const;
 
@@ -25,11 +29,11 @@ export function getAppInfo() {
 
 export function createStudioShell(target?: HTMLElement | string): StudioShell {
   const shell = new StudioShell({
-    appId: 'medesign',
-    appName: 'meDesign',
-    appTag: 'Figma Pro',
+    appId: APP_METADATA.id,
+    appName: APP_METADATA.name,
+    appTag: 'Design Studio',
     version: '1.0.0',
-    documentTitle: 'meDesign Studio — UI/UX Prototyping & Curated Design Suite',
+    documentTitle: APP_METADATA.title,
     theme: 'luxury-dark',
     menu: [
     {
@@ -90,7 +94,7 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
       items: [
     {
         "id": "status-msg",
-        "content": "meDesign Studio Ready"
+        "content": "meInter Ready"
     }
 ]
     },

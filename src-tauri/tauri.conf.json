@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "meDesign Studio",
+  "productName": "meInter",
   "version": "1.0.0",
   "identifier": "com.mecraft.medesign",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "meDesign Studio — UI/UX Prototyping & Curated Design Suite",
+        "title": "meInter",
         "width": 1280,
         "height": 800,
         "minWidth": 800,
@@ -40,7 +40,7 @@
     "windows": {
       "nsis": {
         "installerIcon": "icons/icon.ico",
-        "startMenuFolder": "meDesign Studio",
+        "startMenuFolder": "meInter",
         "installMode": "both"
       }
     }
