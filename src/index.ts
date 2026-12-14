@@ -16,6 +16,7 @@ import {
 import { InspectorPanel } from './studio/inspector-panel.js';
 import { LayersPanel } from './studio/layers-panel.js';
 import { TokensPanel } from './studio/tokens-panel.js';
+import { openExportModal } from './studio/export-modal.js';
 
 export { MeInterWasmBridge } from './engine/wasm-bridge.js';
 export type { MeInterRenderer } from './engine/wasm-bridge.js';
@@ -140,6 +141,12 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
           { id: 'save-doc', label: 'Save', shortcut: 'Ctrl+S', action: () => void handleSave(false) },
           { id: 'save-as-doc', label: 'Save As...', shortcut: 'Ctrl+Shift+S', action: () => void handleSave(true) },
           { id: 'div-file', label: '', divider: true },
+          {
+            id: 'export-design',
+            label: 'Export (SVG / PNG / HTML / Tailwind)...',
+            shortcut: 'Ctrl+Shift+E',
+            action: () => { if (shellRef) openExportModal(shellRef, canvas, notify); },
+          },
           { id: 'export-css', label: 'Export Design Tokens (CSS)', action: () => void handleExportCss() },
         ],
       },
@@ -173,6 +180,7 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
           { id: 'ellipse', label: 'Ellipse (O)', action: () => canvas.chooseTool('ellipse') },
           { id: 'text', label: 'Text (T)', action: () => canvas.chooseTool('text') },
           { id: 'autolayout', label: 'Auto-Layout (A)', disabled: true, action: () => canvas.toggleAutoLayout() },
+          { id: 'export', label: 'Export', action: () => { if (shellRef) openExportModal(shellRef, canvas, notify); } },
         ],
       },
     ],
@@ -233,6 +241,9 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
     } else if (key === 'o') {
       event.preventDefault();
       void handleOpen();
+    } else if (key === 'e' && event.shiftKey) {
+      event.preventDefault();
+      openExportModal(shell, canvas, notify);
     }
   });
 

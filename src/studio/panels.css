@@ -288,3 +288,58 @@
   color: var(--panel-muted);
   font-size: 11px;
 }
+
+/* Export Modal */
+.meinter-export-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: 0;
+}
+
+.meinter-export-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.meinter-export-code {
+  margin: 0;
+  padding: 12px;
+  max-height: 340px;
+  overflow: auto;
+  border-radius: 6px;
+  border: 1px solid #3d352a;
+  background: #141415;
+  color: #f3ecdf;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.meinter-export-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  max-height: 300px;
+  overflow: auto;
+  border-radius: 6px;
+  border: 1px solid #3d352a;
+  background: #141415;
+}
+
+.meinter-export-preview > svg {
+  max-width: 100%;
+  max-height: 260px;
+  height: auto;
+}
+
+.meinter-export-footer {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+}

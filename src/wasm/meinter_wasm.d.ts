@@ -22,7 +22,10 @@ export class MeInterEngine {
     compute_resize(id: string, handle_json: string, dx: number, dy: number, threshold: number): string;
     compute_snap(ids_json: string, rect_json: string, threshold: number): string;
     dispatch_command(command_json: string): string;
+    export_html_css(): string;
     export_meinter_json(): string;
+    export_svg(): string;
+    export_tailwind(): string;
     get_state_json(): string;
     hit_resize_handle(id: string, camera: CanvasCamera, x: number, y: number): string | undefined;
     hit_test(x: number, y: number): string | undefined;
@@ -63,7 +66,10 @@ export interface InitOutput {
     readonly meinterengine_compute_resize: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number, number];
     readonly meinterengine_compute_snap: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly meinterengine_dispatch_command: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly meinterengine_export_html_css: (a: number) => [number, number, number, number];
     readonly meinterengine_export_meinter_json: (a: number) => [number, number, number, number];
+    readonly meinterengine_export_svg: (a: number) => [number, number, number, number];
+    readonly meinterengine_export_tailwind: (a: number) => [number, number, number, number];
     readonly meinterengine_get_state_json: (a: number) => [number, number];
     readonly meinterengine_hit_resize_handle: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly meinterengine_hit_test: (a: number, b: number, c: number) => [number, number, number, number];

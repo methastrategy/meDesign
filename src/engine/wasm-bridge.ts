@@ -24,6 +24,9 @@ interface CanvasEngine extends wasm.MeInterEngine {
   hit_resize_handle(id: NodeId, camera: WasmCamera, x: number, y: number): string | undefined;
   compute_snap(ids: string, rect: string, threshold: number): string;
   compute_resize(id: NodeId, handle: string, dx: number, dy: number, threshold: number): string;
+  export_svg(): string;
+  export_html_css(): string;
+  export_tailwind(): string;
 }
 
 interface WasmRenderer {
@@ -142,6 +145,18 @@ export class MeInterWasmBridge {
 
   exportMeInter(): string {
     return this.#engine.export_meinter_json();
+  }
+
+  exportSvg(): string {
+    return this.#engine.export_svg();
+  }
+
+  exportHtmlCss(): string {
+    return this.#engine.export_html_css();
+  }
+
+  exportTailwind(): string {
+    return this.#engine.export_tailwind();
   }
 
   loadMeInter(json: string): void {

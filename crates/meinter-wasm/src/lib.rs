@@ -1,6 +1,9 @@
 use std::cell::OnceCell;
 
-use meinter_core::{compute_layout, from_json, to_json, ComputedRect, Engine};
+use meinter_core::{
+    compute_layout, export_html_css, export_svg, export_tailwind, from_json, to_json, ComputedRect,
+    Engine,
+};
 use meinter_render::{
     camera::Camera,
     interaction::{self, Layout},
@@ -140,6 +143,18 @@ impl MeInterEngine {
 
     pub fn export_meinter_json(&self) -> Result<String, JsValue> {
         to_json(self.engine.document()).map_err(js_error)
+    }
+
+    pub fn export_svg(&self) -> Result<String, JsValue> {
+        export_svg(self.engine.document()).map_err(js_error)
+    }
+
+    pub fn export_html_css(&self) -> Result<String, JsValue> {
+        export_html_css(self.engine.document()).map_err(js_error)
+    }
+
+    pub fn export_tailwind(&self) -> Result<String, JsValue> {
+        export_tailwind(self.engine.document()).map_err(js_error)
     }
 
     pub fn load_meinter_json(&mut self, json: &str) -> Result<(), JsValue> {

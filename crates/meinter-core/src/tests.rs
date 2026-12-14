@@ -387,3 +387,58 @@ fn codec_rejects_invalid_scene_graphs_and_schema_versions() {
         matches!(from_json(&json.to_string()), Err(Error::SchemaVersion(version)) if version == "2.0")
     );
 }
+
+#[test]
+fn export_svg_html_and_tailwind_resolve_tokens_and_preserve_thai() {
+    let mut engine = Engine::new();
+    engine
+        .dispatch(Command::SetToken {
+            key: "color.brass".into(),
+            value: crate::TokenValue::Color("#d6aa62".into()),
+        })
+        .unwrap();
+
+    let mut frame = NodeSpec::new("card", NodeKind::Frame);
+    frame.props.x = 20.0;
+    frame.props.y = 40.0;
+    frame.props.width = 320.0;
+    frame.props.height = 160.0;
+    frame.props.layout_mode = LayoutMode::FlexCol;
+    frame.props.gap = TokenOr::Literal(12.0);
+    frame.props.fill = Some(TokenOr::reference("color.brass"));
+    frame.props.radius = Some(TokenOr::Literal(14.0));
+    create(&mut engine, None, frame);
+
+    let mut label = NodeSpec::new("headline", NodeKind::Text);
+    label.props.width = 280.0;
+    label.props.height = 48.0;
+    label.props.fill = Some(TokenOr::Literal("#20201f".into()));
+    label.props.text = Some(crate::TextProps {
+        content: "สวัสดี <meInter>".into(),
+        font_family: "IBM Plex Sans Thai".into(),
+        font_size: TokenOr::Literal(24.0),
+        font_weight: 700,
+        line_height: 1.4,
+    });
+    create(&mut engine, Some("card"), label);
+
+    let svg = crate::export_svg(engine.document()).unwrap();
+    assert!(svg.contains(r#"viewBox="20 40 320 160""#));
+    assert!(svg.contains(r##"fill="#d6aa62""##));
+    assert!(svg.contains(r#"letter-spacing="0""#));
+    assert!(svg.contains("สวัสดี &lt;meInter&gt;"));
+
+    let html = crate::export_html_css(engine.document()).unwrap();
+    assert!(html.contains("--color-brass: #d6aa62;"));
+    assert!(html.contains("var(--color-brass)"));
+    assert!(html.contains("display: flex; flex-direction: column"));
+    assert!(html.contains("letter-spacing: 0"));
+    assert!(html.contains("สวัสดี &lt;meInter&gt;"));
+
+    let tw = crate::export_tailwind(engine.document()).unwrap();
+    assert!(tw.contains("flex flex-col"));
+    assert!(tw.contains("bg-[#d6aa62]"));
+    assert!(tw.contains("rounded-[14px]"));
+    assert!(tw.contains("tracking-normal"));
+    assert!(tw.contains("สวัสดี &lt;meInter&gt;"));
+}

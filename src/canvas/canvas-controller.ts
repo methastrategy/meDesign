@@ -251,6 +251,21 @@ export class CanvasController {
     return this.#bridge.exportMeInter();
   }
 
+  exportSvg(): string {
+    if (!this.#bridge) throw new Error('Canvas engine is not initialized yet.');
+    return this.#bridge.exportSvg();
+  }
+
+  exportHtmlCss(): string {
+    if (!this.#bridge) throw new Error('Canvas engine is not initialized yet.');
+    return this.#bridge.exportHtmlCss();
+  }
+
+  exportTailwind(): string {
+    if (!this.#bridge) throw new Error('Canvas engine is not initialized yet.');
+    return this.#bridge.exportTailwind();
+  }
+
   loadDocumentJson(json: string, fileName?: string | null): void {
     if (!this.#bridge) throw new Error('Canvas engine is not initialized yet.');
     this.#bridge.loadMeInter(json);
